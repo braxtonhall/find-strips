@@ -120,6 +120,20 @@ export function attachDetailHandlers(element: HTMLElement, page: DetailPage, sti
 	attachCopyLinkHandler(element);
 	attachOwnershipControls(element);
 
+	for (const { id, date, alternateImage } of page.comics) {
+		if (!alternateImage) continue;
+		const block = element.querySelector(`.detail-comic[data-comic-key="${CSS.escape(id || date)}"]`);
+		const image = block?.querySelector<HTMLImageElement>(".detail-image");
+		const toggle = block?.querySelector<HTMLInputElement>(".detail-transcript-toggle input");
+		if (!image || !toggle) continue;
+		const original = image.srcset;
+		const update = () => {
+			image.srcset = toggle.checked ? alternateImage : original;
+		};
+		toggle.addEventListener("change", update);
+		update();
+	}
+
 	if (page.descriptions === null) {
 		loadDescriptions().then(() => {
 			if (!stillShowing()) return;

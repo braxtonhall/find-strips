@@ -14,11 +14,9 @@ export const COMIC_IMAGES_PATH = "assets/comics/";
 
 /**
  * A strip's image, as a page links to it, and its shape, for the page to hold the space for it while
- * it loads, and its width where the build makes smaller copies of it; nothing for a strip with none
- * in `images`, the names of the files in `folder`.
+ * it loads, and its width where the build makes smaller copies of it; nothing for a strip with none.
  */
-function attachImage(entry: Entry, key: string, folder: string, images: ReadonlySet<string>, basePath: string): void {
-	const name = EXTENSIONS.map((ext) => `${key}${ext}`).find((name) => images.has(name));
+function attachImage(entry: Entry, name: string | undefined, folder: string, basePath: string): void {
 	if (!name) return;
 	// From the mount, since the page showing it may live at any depth.
 	entry.image = `${basePath}${COMIC_IMAGES_PATH}${name}`;
@@ -36,6 +34,7 @@ interface Entry extends CharacterRoles {
 	transcript: string;
 	alternate?: string;
 	image?: string;
+	alternateImage?: string;
 	id?: string;
 	sort?: number;
 	aspectRatio?: number;
@@ -71,8 +70,15 @@ export function exportComicsJson(
 ): string {
 	const folder = loadComicImages(config);
 	const images = new Set(folder && fs.existsSync(folder) ? fs.readdirSync(folder) : []);
-	const attach = (entry: Entry, key: string) => folder && attachImage(entry, key, folder, images, basePath);
 	const source = loadComicSource(config);
+	const imageName = (key: string) => EXTENSIONS.map((ext) => key + ext).find((name) => images.has(name));
+	const attach = (entry: Entry, key: string) => {
+		if (!folder) return;
+		attachImage(entry, imageName(key), folder, basePath);
+		if (!entry.image || !entry.alternate || source.specials[key + "1"]) return;
+		const alternate = imageName(key + "1");
+		if (alternate) entry.alternateImage = `${basePath}${COMIC_IMAGES_PATH}${alternate}`;
+	};
 
 	const attachAppearances = (entry: Entry, lookupKey: string) => {
 		const appearances = collectionData.appearancesByComic.get(lookupKey);
