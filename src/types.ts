@@ -3,6 +3,7 @@ export interface Comic extends CharacterRoles {
 	transcript: string;
 	alternate?: string;
 	image?: string;
+	alternateImage?: string;
 	id?: string;
 	sort?: number;
 	/** The image's width over its height, read from its file by the build. Only with an image. */

@@ -18,10 +18,13 @@ export const COMIC_IMAGES_PATH = "assets/comics/";
  * in `images`, the names of the files in `folder`.
  */
 function attachImage(entry: Entry, key: string, folder: string, images: ReadonlySet<string>, basePath: string): void {
-	const name = EXTENSIONS.map((ext) => `${key}${ext}`).find((name) => images.has(name));
+	const imageName = (id: string) => EXTENSIONS.map((ext) => id + ext).find((name) => images.has(name));
+	const name = imageName(key);
 	if (!name) return;
 	// From the mount, since the page showing it may live at any depth.
 	entry.image = `${basePath}${COMIC_IMAGES_PATH}${name}`;
+	const alternate = entry.alternate && imageName(key + "1");
+	if (alternate) entry.alternateImage = `${basePath}${COMIC_IMAGES_PATH}${alternate}`;
 	entry.aspectRatio = aspectRatio(path.join(folder, name));
 	const width = variantSourceWidth(path.join(folder, name));
 	if (width !== undefined) entry.width = width;
@@ -36,6 +39,7 @@ interface Entry extends CharacterRoles {
 	transcript: string;
 	alternate?: string;
 	image?: string;
+	alternateImage?: string;
 	id?: string;
 	sort?: number;
 	aspectRatio?: number;
